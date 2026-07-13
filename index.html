@@ -3,816 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>알고리즘 디코드 (Algorithm Decode)</title>
+    <title>알고리즘 디코드 - 소개 및 개요</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Pretendard & JetBrains Mono Fonts -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.tailwindcss.com/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <!-- 공통 컴포넌트 로드 -->
+    <script src="components.js" defer></script>
     <style>
-        body {
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-            background-color: #0F172A; /* Deep Cyber Blue */
-            color: #E2E8F0;
-        }
-        .code-font {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1E293B;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #10B981; /* Electric Mint */
-        }
-        /* Tab transitions */
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col justify-between bg-[#0F172A] text-[#E2E8F0]">
 
-    <!-- Header & Navigation -->
-    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-[#10B981] animate-pulse"></span>
-                <span class="font-bold text-lg tracking-wider text-white code-font">ALGORITHM_DECODE</span>
-            </div>
-            <nav class="hidden md:flex space-x-1">
-                <button onclick="switchTab('pathfinder')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors text-[#10B981] bg-slate-900/80" data-target="pathfinder">배달 경로 최적화</button>
-                <button onclick="switchTab('recommend')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors text-slate-400 hover:text-white" data-target="recommend">추천 알고리즘</button>
-                <button onclick="switchTab('sort')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors text-slate-400 hover:text-white" data-target="sort">SNS 피드 정렬</button>
-                <button onclick="switchTab('search')" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors text-slate-400 hover:text-white" data-target="search">검색 엔진 비교</button>
-            </nav>
-        </div>
-    </header>
+    <!-- 공통 네비게이션 헤더 -->
+    <algo-header></algo-header>
 
-    <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        <!-- Hero Section -->
-        <section class="text-center mb-12">
-            <span class="text-xs font-semibold tracking-widest text-[#10B981] uppercase bg-[#10B981]/10 px-3 py-1 rounded-full">Interactive Concept Deck</span>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white mt-4 tracking-tight leading-none">
-                보이지 않는 효율성:<br class="sm:hidden"><span class="text-[#10B981]">일상을 최적화하는 알고리즘</span>
-            </h1>
-            <p class="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
-                배달 노선, 추천 피드, 고속 검색 등 우리가 무심코 누리던 일상 서비스 속에 살아 숨 쉬는 알고리즘의 핵심 논리를 눈으로 직접 확인해 보세요.
-            </p>
-        </section>
+        <!-- 히어로 소개 헤더 -->
+        <algo-hero></algo-hero>
+        
+        <!-- 모바일 드롭다운 메뉴 -->
+        <algo-mobile-nav></algo-mobile-nav>
 
-        <!-- Dynamic Mobile Navigation Dropdown -->
-        <div class="md:hidden mb-6">
-            <label for="mobile-nav" class="sr-only">메뉴 선택</label>
-            <select id="mobile-nav" onchange="switchTab(this.value)" class="w-full bg-slate-900 border border-slate-800 text-[#10B981] py-2.5 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-[#10B981] font-medium">
-                <option value="pathfinder">배달 최단 경로 탐색 (BFS/다익스트라)</option>
-                <option value="recommend">콘텐츠 추천 알고리즘 (코사인 유사도)</option>
-                <option value="sort">SNS 피드 정렬 (버블 정렬)</option>
-                <option value="search">데이터 검색 비교 (선형 vs 이진)</option>
-            </select>
-        </div>
-
-        <!-- TAB 1: Pathfinder (배달 경로 최적화) -->
-        <section id="pathfinder" class="tab-content active bg-slate-900/40 border border-slate-800 rounded-xl p-6 sm:p-8 backdrop-blur">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Explanations -->
-                <div class="lg:col-span-5 flex flex-col justify-between">
+        <!-- 핵심 알고리즘 링크 카드 섹션 -->
+        <section class="mt-12">
+            <h2 class="text-xl font-bold text-white mb-6 border-l-4 border-[#10B981] pl-3">체험할 수 있는 일상 알고리즘</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Card 1: 배달 경로 최적화 -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-[#10B981]/50 transition-all duration-300">
                     <div>
-                        <div class="flex items-center gap-2 mb-3">
+                        <div class="flex justify-between items-start mb-4">
                             <span class="text-xs font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Graph Theory</span>
                             <span class="text-xs font-mono px-2 py-1 rounded bg-[#10B981]/20 text-[#10B981]">$O(V + E)$</span>
                         </div>
-                        <h2 class="text-2xl font-bold text-white mb-4">배달 경로 최적화 (BFS)</h2>
+                        <h3 class="text-lg font-bold text-white mb-2">배달 경로 최적화</h3>
                         <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                            배달원이 배달 요청을 받았을 때 목적지까지 장애물(도로 통제, 혼잡 구간)을 피해 가장 효율적으로 접근하는 원리입니다. 너비 우선 탐색(BFS)을 기반으로 현재 위치에서 인접한 모든 노드를 순차 탐색하여 최단 도달 경로를 찾아냅니다.
+                            지정한 장애물과 출발/목적지를 기반으로 경로를 탐색하는 너비 우선 탐색(BFS)의 동작을 실시간 그리드 격자 내에서 시각적으로 추적해 볼 수 있습니다.
                         </p>
                     </div>
-                    
-                    <div class="space-y-4 border-t border-slate-800 pt-6">
-                        <div class="flex flex-wrap gap-2 text-xs">
-                            <button id="tool-start" onclick="setTool('start')" class="px-3 py-1.5 rounded-md bg-[#10B981] text-slate-950 font-bold flex items-center gap-1.5 transition-opacity">
-                                <span class="w-2.5 h-2.5 bg-slate-950 rounded-full"></span> 출발지 설정
-                            </button>
-                            <button id="tool-end" onclick="setTool('end')" class="px-3 py-1.5 rounded-md bg-rose-500 text-white font-bold flex items-center gap-1.5 transition-opacity opacity-50">
-                                <span class="w-2.5 h-2.5 bg-white rounded-full"></span> 목적지 설정
-                            </button>
-                            <button id="tool-wall" onclick="setTool('wall')" class="px-3 py-1.5 rounded-md bg-slate-700 text-slate-200 font-bold flex items-center gap-1.5 transition-opacity opacity-50">
-                                <span class="w-2.5 h-2.5 bg-slate-950 rounded-full"></span> 장애물 설치
-                            </button>
-                        </div>
-                        <div class="flex gap-2">
-                            <button onclick="runPathfinder()" class="flex-1 py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 transition-colors font-semibold text-sm">경로 탐색 시작</button>
-                            <button onclick="resetPathfinder()" class="px-4 py-2.5 rounded-md bg-slate-800 hover:bg-slate-700 transition-colors text-sm text-slate-400">초기화</button>
-                        </div>
-                    </div>
+                    <a href="pathfinder.html" class="inline-flex items-center justify-center w-full py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 text-sm font-semibold transition-colors">
+                        인터랙티브 샌드박스 입장
+                    </a>
                 </div>
 
-                <!-- Visual Interactive Area -->
-                <div class="lg:col-span-7 flex flex-col items-center justify-center">
-                    <div id="pathfinder-grid" class="grid grid-cols-10 gap-1 w-full max-w-md aspect-square bg-slate-950 p-2 rounded-lg border border-slate-800 select-none">
-                        <!-- Grid cells dynamic generation -->
-                    </div>
-                    <div class="mt-4 flex gap-4 text-xs text-slate-400">
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 bg-[#10B981] rounded-sm"></span> 출발지</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 bg-rose-500 rounded-sm"></span> 목적지</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-700 rounded-sm"></span> 장애물</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-500 rounded-sm"></span> 탐색지역</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 bg-amber-400 rounded-sm"></span> 최종 경로</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 2: OTT Recommendation Engine (추천 시스템) -->
-        <section id="recommend" class="tab-content bg-slate-900/40 border border-slate-800 rounded-xl p-6 sm:p-8 backdrop-blur">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Explanations -->
-                <div class="lg:col-span-5 flex flex-col justify-between">
+                <!-- Card 2: OTT 추천 시스템 -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-[#10B981]/50 transition-all duration-300">
                     <div>
-                        <div class="flex items-center gap-2 mb-3">
+                        <div class="flex justify-between items-start mb-4">
                             <span class="text-xs font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Collaborative Filtering</span>
                             <span class="text-xs font-mono px-2 py-1 rounded bg-[#10B981]/20 text-[#10B981]">Cosine Similarity</span>
                         </div>
-                        <h2 class="text-2xl font-bold text-white mb-4">OTT 콘텐츠 추천</h2>
+                        <h3 class="text-lg font-bold text-white mb-2">콘텐츠 추천 알고리즘</h3>
                         <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                            사용자의 영화 장르 선호도를 3차원 벡터(액션, 로맨스, SF)로 표현하고, 기존 사용자 데이터베이스와 코사인 유사도를 연산하는 매커니즘입니다. 내 성향 정보가 바뀔 때마다 가장 선호 성향이 가까운 비교군의 이력을 연산하여 최적의 추천작 리스트를 선정합니다.
+                            액션, 로맨스, SF 장르의 선호도를 조절하여 다른 비교군들과의 코사인 유사도가 연산되는 방식을 실시간 계산 결과와 하이라이트 카드로 대조합니다.
                         </p>
                     </div>
-
-                    <!-- User input sliders -->
-                    <div class="space-y-4 border-t border-slate-800 pt-6">
-                        <h3 class="text-sm font-bold text-white">나의 선호 취향 조절</h3>
-                        <div class="space-y-3 text-xs">
-                            <div>
-                                <div class="flex justify-between text-slate-400 mb-1">
-                                    <span>액션 (Action)</span>
-                                    <span id="val-action" class="text-[#10B981] font-mono">3</span>
-                                </div>
-                                <input type="range" id="slide-action" min="1" max="5" value="3" oninput="updateRecommendation()" class="w-full accent-[#10B981] bg-slate-800">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-slate-400 mb-1">
-                                    <span>멜로/로맨스 (Romance)</span>
-                                    <span id="val-romance" class="text-[#10B981] font-mono">3</span>
-                                </div>
-                                <input type="range" id="slide-romance" min="1" max="5" value="3" oninput="updateRecommendation()" class="w-full accent-[#10B981] bg-slate-800">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-slate-400 mb-1">
-                                    <span>SF/과학 (Sci-Fi)</span>
-                                    <span id="val-scifi" class="text-[#10B981] font-mono">3</span>
-                                </div>
-                                <input type="range" id="slide-scifi" min="1" max="5" value="3" oninput="updateRecommendation()" class="w-full accent-[#10B981] bg-slate-800">
-                            </div>
-                        </div>
-                    </div>
+                    <a href="recommend.html" class="inline-flex items-center justify-center w-full py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 text-sm font-semibold transition-colors">
+                        인터랙티브 샌드박스 입장
+                    </a>
                 </div>
 
-                <!-- Simulation Output -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="bg-slate-950 p-6 rounded-lg border border-slate-800">
-                        <h3 class="text-sm font-bold text-slate-400 mb-4 uppercase tracking-wider">사용자 유사도 연산 상태</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span class="text-white font-medium">비교군 A (액션 파)</span>
-                                    <span id="sim-a" class="font-mono text-[#10B981]">0.00%</span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                                    <div id="bar-sim-a" class="h-full bg-gradient-to-r from-teal-500 to-[#10B981] transition-all duration-300" style="width: 0%"></div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span class="text-white font-medium">비교군 B (로맨스 파)</span>
-                                    <span id="sim-b" class="font-mono text-[#10B981]">0.00%</span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                                    <div id="bar-sim-b" class="h-full bg-gradient-to-r from-teal-500 to-[#10B981] transition-all duration-300" style="width: 0%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-950 p-6 rounded-lg border border-slate-800">
-                        <h3 class="text-sm font-bold text-slate-400 mb-4 uppercase tracking-wider">추천된 맞춤 영화</h3>
-                        <div id="recommend-results" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Dynamically generated recommended cards -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: SNS Feed Sorting (SNS 피드 정렬) -->
-        <section id="sort" class="tab-content bg-slate-900/40 border border-slate-800 rounded-xl p-6 sm:p-8 backdrop-blur">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Explanations -->
-                <div class="lg:col-span-5 flex flex-col justify-between">
+                <!-- Card 3: SNS 피드 정렬 -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-[#10B981]/50 transition-all duration-300">
                     <div>
-                        <div class="flex items-center gap-2 mb-3">
+                        <div class="flex justify-between items-start mb-4">
                             <span class="text-xs font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Sorting Algorithm</span>
                             <span class="text-xs font-mono px-2 py-1 rounded bg-[#10B981]/20 text-[#10B981]">$O(N^2)$</span>
                         </div>
-                        <h2 class="text-2xl font-bold text-white mb-4">SNS 피드 정렬 (Bubble Sort)</h2>
+                        <h3 class="text-lg font-bold text-white mb-2">SNS 피드 정렬</h3>
                         <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                            사용자가 피드를 '인기순(좋아요순)'으로 필터링했을 때 카드가 제각각의 순서에서 제 위치로 찾아가는 매커니즘을 시각화합니다. 서로 이웃한 카드 요소들을 순차적으로 검증하여 큰 데이터를 뒤쪽으로 밀어내는 버블 정렬의 과정을 제어합니다.
+                            랜덤하게 부여되는 좋아요 개수를 기준 삼아 이웃하는 카드 요소들을 순차 검증하고 치환하는 버블 정렬의 실행 절차를 속도 제어로 분석합니다.
                         </p>
                     </div>
-
-                    <div class="space-y-4 border-t border-slate-800 pt-6">
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span>연산 속도 설정</span>
-                            <select id="sort-speed" class="bg-slate-800 text-white rounded px-2 py-1 focus:outline-none">
-                                <option value="800">보통 (0.8s)</option>
-                                <option value="400">빠름 (0.4s)</option>
-                                <option value="150">매우 빠름 (0.15s)</option>
-                            </select>
-                        </div>
-                        <div class="flex gap-2">
-                            <button id="btn-sort" onclick="runBubbleSort()" class="flex-1 py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 transition-colors font-semibold text-sm">정렬 시뮬레이션 시작</button>
-                            <button id="btn-shuffle" onclick="shuffleSortCards()" class="px-4 py-2.5 rounded-md bg-slate-800 hover:bg-slate-700 transition-colors text-sm text-slate-400">셔플</button>
-                        </div>
-                    </div>
+                    <a href="sort.html" class="inline-flex items-center justify-center w-full py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 text-sm font-semibold transition-colors">
+                        인터랙티브 샌드박스 입장
+                    </a>
                 </div>
 
-                <!-- Sort Field Visualizer -->
-                <div class="lg:col-span-7 flex flex-col justify-center bg-slate-950 p-6 rounded-lg border border-slate-800">
-                    <div id="sort-visual-container" class="grid grid-cols-2 sm:grid-cols-4 gap-3 relative min-h-[160px]">
-                        <!-- Dynamic generated cards -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 4: Search Engine (선형 vs 이진) -->
-        <section id="search" class="tab-content bg-slate-900/40 border border-slate-800 rounded-xl p-6 sm:p-8 backdrop-blur">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Explanations -->
-                <div class="lg:col-span-4 flex flex-col justify-between">
+                <!-- Card 4: 검색 엔진 비교 -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-[#10B981]/50 transition-all duration-300">
                     <div>
-                        <div class="flex items-center gap-2 mb-3">
+                        <div class="flex justify-between items-start mb-4">
                             <span class="text-xs font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Searching Algorithm</span>
                             <span class="text-xs font-mono px-2 py-1 rounded bg-[#10B981]/20 text-[#10B981]">$O(\log N)$ vs $O(N)$</span>
                         </div>
-                        <h2 class="text-2xl font-bold text-white mb-4">데이터 검색 방식 비교</h2>
+                        <h3 class="text-lg font-bold text-white mb-2">데이터 검색 방식 비교</h3>
                         <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                            정렬된 배열에서 타겟 키워드를 탐색할 때 <strong>선형 탐색(Linear Search)</strong>과 <strong>이진 탐색(Binary Search)</strong>의 처리 과정을 명확히 대조합니다. 이진 탐색이 매 루프마다 비교 범위를 반씩 제거하여 대규모 탐색에서 얼마나 강력한 시간 효율을 보이는지 증명합니다.
+                            정렬된 리스트에서 선형 탐색과 이진 탐색이 데이터에 접근하는 횟수 차이 및 탐색 차단 범위를 두 대조 창의 실시간 단계 연산으로 비교 확인합니다.
                         </p>
                     </div>
-
-                    <div class="space-y-4 border-t border-slate-800 pt-6">
-                        <div>
-                            <label for="search-target" class="block text-xs font-semibold text-slate-400 mb-2">검색 타겟 설정 (1~100 사이 숫자)</label>
-                            <input type="number" id="search-target" value="38" min="1" max="100" class="w-full bg-slate-800 text-white rounded border border-slate-700 py-2 px-3 focus:outline-none focus:ring-1 focus:ring-[#10B981] text-sm">
-                        </div>
-                        <button id="btn-search-trigger" onclick="runSearchSimulation()" class="w-full py-2.5 rounded-md bg-[#10B981] text-slate-950 hover:bg-[#10B981]/90 transition-colors font-bold text-sm">탐색 시작</button>
-                    </div>
+                    <a href="search.html" class="inline-flex items-center justify-center w-full py-2.5 rounded-md bg-slate-800 hover:bg-[#10B981] hover:text-slate-950 text-sm font-semibold transition-colors">
+                        인터랙티브 샌드박스 입장
+                    </a>
                 </div>
 
-                <!-- Side-by-side Visual comparison -->
-                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Left: Linear Search -->
-                    <div class="bg-slate-950 p-5 rounded-lg border border-slate-800 flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center mb-4">
-                                <span class="font-bold text-white text-sm">선형 탐색 (Linear)</span>
-                                <span class="text-xs text-rose-400 font-mono" id="linear-complexity">$O(N)$</span>
-                            </div>
-                            <div id="linear-grid" class="grid grid-cols-8 gap-1 p-1 bg-slate-900/50 rounded border border-slate-800 max-h-[220px] overflow-y-auto">
-                                <!-- Dynamic cells -->
-                            </div>
-                        </div>
-                        <div class="mt-4 border-t border-slate-900 pt-3 flex justify-between items-center text-xs text-slate-400">
-                            <span>연산 횟수:</span>
-                            <span id="linear-steps" class="font-bold text-white text-base font-mono">0</span>
-                        </div>
-                    </div>
-
-                    <!-- Right: Binary Search -->
-                    <div class="bg-slate-950 p-5 rounded-lg border border-slate-800 flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center mb-4">
-                                <span class="font-bold text-white text-sm">이진 탐색 (Binary)</span>
-                                <span class="text-xs text-[#10B981] font-mono" id="binary-complexity">$O(\log N)$</span>
-                            </div>
-                            <div id="binary-grid" class="grid grid-cols-8 gap-1 p-1 bg-slate-900/50 rounded border border-slate-800 max-h-[220px] overflow-y-auto">
-                                <!-- Dynamic cells -->
-                            </div>
-                        </div>
-                        <div class="mt-4 border-t border-slate-900 pt-3 flex justify-between items-center text-xs text-slate-400">
-                            <span>연산 횟수:</span>
-                            <span id="binary-steps" class="font-bold text-[#10B981] text-base font-mono">0</span>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-950/40 py-6 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-            <p>© 2026 ALGORITHM_DECODE. 모든 인터랙션 시뮬레이션은 Vanilla JavaScript 기반으로 동작합니다.</p>
-        </div>
-    </footer>
+    <!-- 공통 푸터 -->
+    <algo-footer></algo-footer>
 
-    <!-- Core Interactive Logic Script -->
-    <script>
-        // Tab switching controller
-        function switchTab(targetId) {
-            // Update Tab Class Active states
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            const activeTab = document.getElementById(targetId);
-            if (activeTab) {
-                activeTab.classList.add('active');
-            }
-
-            // Sync Nav Buttons style
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.getAttribute('data-target') === targetId) {
-                    btn.classList.add('text-[#10B981]', 'bg-slate-900/80');
-                    btn.classList.remove('text-slate-400', 'hover:text-white');
-                } else {
-                    btn.classList.remove('text-[#10B981]', 'bg-slate-900/80');
-                    btn.classList.add('text-slate-400', 'hover:text-white');
-                }
-            });
-
-            // Sync Mobile dropdown selection
-            const mobileNav = document.getElementById('mobile-nav');
-            if (mobileNav) {
-                mobileNav.value = targetId;
-            }
-
-            // Init specific layouts if necessary
-            if (targetId === 'pathfinder') {
-                resetPathfinder();
-            } else if (targetId === 'recommend') {
-                updateRecommendation();
-            } else if (targetId === 'sort') {
-                shuffleSortCards();
-            } else if (targetId === 'search') {
-                initSearchGrids();
-            }
-        }
-
-        // Delay utility helper
-        const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-        /* =========================================================================
-         * MODULE 1: PATHFINDER (BFS / 배달 최단 거리)
-         * ========================================================================= */
-        let gridState = []; // 2D array representation
-        const GRID_SIZE = 10;
-        let currentTool = 'start'; // 'start', 'end', 'wall'
-        let startCoord = [2, 2];
-        let endCoord = [7, 7];
-        let pathfinderRunning = false;
-
-        function setTool(toolName) {
-            currentTool = toolName;
-            document.querySelectorAll('#tool-start, #tool-end, #tool-wall').forEach(btn => {
-                btn.classList.add('opacity-50');
-            });
-            const targetBtn = document.getElementById(`tool-${toolName}`);
-            if (targetBtn) targetBtn.classList.remove('opacity-50');
-        }
-
-        function renderPathGrid() {
-            const container = document.getElementById('pathfinder-grid');
-            container.innerHTML = '';
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = "aspect-square rounded-sm flex items-center justify-center text-[10px] font-bold cursor-pointer transition-colors duration-150 border border-slate-900";
-                    
-                    // Assign colors based on state
-                    if (r === startCoord[0] && c === startCoord[1]) {
-                        cell.classList.add('bg-[#10B981]', 'text-slate-950');
-                        cell.innerHTML = '출';
-                    } else if (r === endCoord[0] && c === endCoord[1]) {
-                        cell.classList.add('bg-rose-500', 'text-white');
-                        cell.innerHTML = '집';
-                    } else if (gridState[r]?.[c] === 'wall') {
-                        cell.classList.add('bg-slate-700');
-                    } else if (gridState[r]?.[c] === 'visited') {
-                        cell.classList.add('bg-slate-500/60', 'text-slate-300');
-                    } else if (gridState[r]?.[c] === 'path') {
-                        cell.classList.add('bg-amber-400', 'text-slate-950');
-                    } else {
-                        cell.classList.add('bg-slate-900', 'hover:bg-slate-800');
-                    }
-
-                    cell.addEventListener('mousedown', () => handleGridClick(r, c));
-                    container.appendChild(cell);
-                }
-            }
-        }
-
-        function handleGridClick(r, c) {
-            if (pathfinderRunning) return;
-            if (currentTool === 'start') {
-                if (r === endCoord[0] && c === endCoord[1]) return;
-                startCoord = [r, c];
-                gridState[r][c] = 'empty';
-            } else if (currentTool === 'end') {
-                if (r === startCoord[0] && c === startCoord[1]) return;
-                endCoord = [r, c];
-                gridState[r][c] = 'empty';
-            } else if (currentTool === 'wall') {
-                if ((r === startCoord[0] && c === startCoord[1]) || (r === endCoord[0] && c === endCoord[1])) return;
-                gridState[r][c] = gridState[r][c] === 'wall' ? 'empty' : 'wall';
-            }
-            renderPathGrid();
-        }
-
-        function resetPathfinder() {
-            pathfinderRunning = false;
-            gridState = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill('empty'));
-            renderPathGrid();
-        }
-
-        async function runPathfinder() {
-            if (pathfinderRunning) return;
-            pathfinderRunning = true;
-
-            // Clear previous path status
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    if (gridState[r][c] === 'visited' || gridState[r][c] === 'path') {
-                        gridState[r][c] = 'empty';
-                    }
-                }
-            }
-
-            const queue = [[startCoord[0], startCoord[1]]];
-            const parentMap = {};
-            const visitedSet = new Set();
-            visitedSet.add(`${startCoord[0]},${startCoord[1]}`);
-
-            let found = false;
-
-            while (queue.length > 0 && pathfinderRunning) {
-                const [r, c] = queue.shift();
-
-                if (r === endCoord[0] && c === endCoord[1]) {
-                    found = true;
-                    break;
-                }
-
-                if (!(r === startCoord[0] && c === startCoord[1])) {
-                    gridState[r][c] = 'visited';
-                    renderPathGrid();
-                    await delay(40);
-                }
-
-                // Up, Down, Left, Right search nodes
-                const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-                for (let [dr, dc] of directions) {
-                    const nr = r + dr;
-                    const nc = c + dc;
-
-                    if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
-                        if (gridState[nr][nc] !== 'wall' && !visitedSet.has(`${nr},${nc}`)) {
-                            visitedSet.add(`${nr},${nc}`);
-                            parentMap[`${nr},${nc}`] = [r, c];
-                            queue.push([nr, nc]);
-                        }
-                    }
-                }
-            }
-
-            if (found && pathfinderRunning) {
-                // Reconstruct optimal path sequence
-                let curr = `${endCoord[0]},${endCoord[1]}`;
-                const pathArray = [];
-                while (parentMap[curr]) {
-                    const parent = parentMap[curr];
-                    if (!(parent[0] === startCoord[0] && parent[1] === startCoord[1])) {
-                        pathArray.push(parent);
-                    }
-                    curr = `${parent[0]},${parent[1]}`;
-                }
-
-                // Draw path backwards
-                pathArray.reverse();
-                for (let [pr, pc] of pathArray) {
-                    if (!pathfinderRunning) break;
-                    gridState[pr][pc] = 'path';
-                    renderPathGrid();
-                    await delay(60);
-                }
-            }
-
-            pathfinderRunning = false;
-        }
-
-        /* =========================================================================
-         * MODULE 2: RECOMMENDATION SYSTEM (코사인 유사도 연산)
-         * ========================================================================= */
-        // Movie datasets mapped to specific user preference directions
-        const MOVIE_DATABASE = {
-            groupA: [
-                { title: '사이버펑크 네온 2099', genre: 'SF / 액션', text: '인간성의 한계에 도전하는 SF 액션 영화', score: '★★★★★ 4.9' },
-                { title: '불렛 트레인: 무한질주', genre: '액션', text: '가장 화끈한 추격전과 실시간 충돌 시퀀스', score: '★★★★☆ 4.5' }
-            ],
-            groupB: [
-                { title: '벚꽃이 지는 겨울밤', genre: '멜로 / 드라마', text: '감정 선을 따라 정교하게 설계된 로맨스 서사', score: '★★★★★ 4.8' },
-                { title: '알고리즘의 계절', genre: '코미디 / 멜로', text: '개발자들의 코딩 라이프 속 꽃피는 연애 스토리', score: '★★★★☆ 4.3' }
-            ]
-        };
-
-        const groupAProfile = [5, 1, 5]; // Action, Romance, Sci-Fi
-        const groupBProfile = [1, 5, 2]; // Action, Romance, Sci-Fi
-
-        function cosineSimilarity(vec1, vec2) {
-            const dotProduct = vec1[0] * vec2[0] + vec1[1] * vec2[1] + vec1[2] * vec2[2];
-            const norm1 = Math.sqrt(vec1[0]**2 + vec1[1]**2 + vec1[2]**2);
-            const norm2 = Math.sqrt(vec2[0]**2 + vec2[1]**2 + vec2[2]**2);
-            if (norm1 === 0 || norm2 === 0) return 0;
-            return dotProduct / (norm1 * norm2);
-        }
-
-        function updateRecommendation() {
-            // Get slider configurations
-            const act = parseFloat(document.getElementById('slide-action').value);
-            const rom = parseFloat(document.getElementById('slide-romance').value);
-            const sci = parseFloat(document.getElementById('slide-scifi').value);
-
-            document.getElementById('val-action').innerText = act;
-            document.getElementById('val-romance').innerText = rom;
-            document.getElementById('val-scifi').innerText = sci;
-
-            const myProfile = [act, rom, sci];
-
-            // Perform Cosine calculations
-            const simA = cosineSimilarity(myProfile, groupAProfile);
-            const simB = cosineSimilarity(myProfile, groupBProfile);
-
-            // Display computations
-            const pctA = Math.max(0, Math.min(100, simA * 100)).toFixed(1);
-            const pctB = Math.max(0, Math.min(100, simB * 100)).toFixed(1);
-
-            document.getElementById('sim-a').innerText = `${pctA}%`;
-            document.getElementById('sim-b').innerText = `${pctB}%`;
-            document.getElementById('bar-sim-a').style.width = `${pctA}%`;
-            document.getElementById('bar-sim-b').style.width = `${pctB}%`;
-
-            // Draw Recommended UI outputs
-            const recContainer = document.getElementById('recommend-results');
-            recContainer.innerHTML = '';
-
-            // Render recommendation cards based on higher similarity percentage
-            const selectedGroup = simA >= simB ? MOVIE_DATABASE.groupA : MOVIE_DATABASE.groupB;
-            
-            selectedGroup.forEach(movie => {
-                const card = document.createElement('div');
-                card.className = "bg-slate-900 border border-slate-800 rounded-md p-4 flex flex-col justify-between";
-                card.innerHTML = `
-                    <div>
-                        <span class="text-[10px] text-[#10B981] font-mono tracking-wider block uppercase mb-1">${movie.genre}</span>
-                        <h4 class="text-white font-bold text-sm mb-1">${movie.title}</h4>
-                        <p class="text-xs text-slate-400 leading-relaxed mb-4">${movie.text}</p>
-                    </div>
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-amber-400 font-semibold font-mono">${movie.score}</span>
-                        <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">유사 추천</span>
-                    </div>
-                `;
-                recContainer.appendChild(card);
-            });
-        }
-
-        /* =========================================================================
-         * MODULE 3: FEED SORT (버블 정렬 시각화)
-         * ========================================================================= */
-        let sortArray = [45, 12, 89, 34, 76, 23, 91, 58];
-        let isSorting = false;
-
-        function shuffleSortCards() {
-            if (isSorting) return;
-            sortArray = Array.from({ length: 8 }, () => Math.floor(Math.random() * 95) + 5);
-            renderSortField();
-        }
-
-        function renderSortField(activeIndices = [], completeIndices = []) {
-            const container = document.getElementById('sort-visual-container');
-            container.innerHTML = '';
-
-            sortArray.forEach((val, idx) => {
-                const card = document.createElement('div');
-                card.className = "bg-slate-900 border border-slate-800 rounded-md p-4 flex flex-col justify-between items-center text-center transition-all duration-300 transform";
-                
-                // Active evaluation states
-                if (activeIndices.includes(idx)) {
-                    card.classList.add('border-[#10B981]', 'bg-slate-800', 'scale-105', 'shadow-lg', 'shadow-[#10B981]/10');
-                } else if (completeIndices.includes(idx)) {
-                    card.classList.add('border-emerald-700/60', 'opacity-80');
-                }
-
-                card.innerHTML = `
-                    <div class="text-[10px] text-slate-500 uppercase font-mono tracking-wider">포스트 ID #${idx + 101}</div>
-                    <div class="my-3 flex flex-col items-center">
-                        <span class="text-2xl font-bold text-white font-mono">${val}</span>
-                        <span class="text-[10px] text-slate-400">좋아요 수</span>
-                    </div>
-                    <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
-                        <div class="bg-[#10B981] h-full" style="width: ${val}%"></div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        async function runBubbleSort() {
-            if (isSorting) return;
-            isSorting = true;
-            document.getElementById('btn-sort').disabled = true;
-            document.getElementById('btn-shuffle').disabled = true;
-
-            const speed = parseInt(document.getElementById('sort-speed').value);
-            const n = sortArray.length;
-            const completeIndices = [];
-
-            for (let i = 0; i < n - 1; i++) {
-                for (let j = 0; j < n - i - 1; j++) {
-                    if (!isSorting) break;
-
-                    // Display comparisons
-                    renderSortField([j, j + 1], completeIndices);
-                    await delay(speed);
-
-                    if (sortArray[j] < sortArray[j + 1]) { // Descending sort for 'most liked' sequence
-                        // Swap indices
-                        const temp = sortArray[j];
-                        sortArray[j] = sortArray[j + 1];
-                        sortArray[j + 1] = temp;
-
-                        renderSortField([j, j + 1], completeIndices);
-                        await delay(speed);
-                    }
-                }
-                completeIndices.push(n - i - 1);
-            }
-            completeIndices.push(0);
-
-            // Completed render state
-            renderSortField([], completeIndices);
-            isSorting = false;
-            document.getElementById('btn-sort').disabled = false;
-            document.getElementById('btn-shuffle').disabled = false;
-        }
-
-        /* =========================================================================
-         * MODULE 4: SEARCH METHOD COMPARISON (선형 vs 이진)
-         * ========================================================================= */
-        let searchArray = [2, 5, 8, 12, 16, 23, 30, 38, 42, 45, 49, 53, 58, 62, 67, 71, 75, 79, 83, 88, 90, 93, 97, 102, 109, 115, 120, 124, 130, 135, 142, 148]; // Sorted size 32
-        let searchSimulatorRunning = false;
-
-        function initSearchGrids() {
-            const linearGrid = document.getElementById('linear-grid');
-            const binaryGrid = document.getElementById('binary-grid');
-
-            linearGrid.innerHTML = '';
-            binaryGrid.innerHTML = '';
-
-            searchArray.forEach((val) => {
-                // Linear representation cells
-                const lCell = document.createElement('div');
-                lCell.id = `l-cell-${val}`;
-                lCell.className = "aspect-square rounded border border-slate-800/80 bg-slate-900/60 text-slate-400 flex items-center justify-center text-xs font-mono transition-colors duration-200";
-                lCell.innerText = val;
-                linearGrid.appendChild(lCell);
-
-                // Binary representation cells
-                const bCell = document.createElement('div');
-                bCell.id = `b-cell-${val}`;
-                bCell.className = "aspect-square rounded border border-slate-800/80 bg-slate-900/60 text-slate-400 flex items-center justify-center text-xs font-mono transition-colors duration-200";
-                bCell.innerText = val;
-                binaryGrid.appendChild(bCell);
-            });
-
-            document.getElementById('linear-steps').innerText = '0';
-            document.getElementById('binary-steps').innerText = '0';
-        }
-
-        async function runSearchSimulation() {
-            if (searchSimulatorRunning) return;
-            searchSimulatorRunning = true;
-
-            // Reset layouts to default
-            initSearchGrids();
-            const target = parseInt(document.getElementById('search-target').value);
-            
-            // Adjust input value boundary if off limit
-            if (isNaN(target)) return;
-
-            // Run separate searches simultaneously with visualization steps
-            const linearTask = runLinearSearchVisual(target);
-            const binaryTask = runBinarySearchVisual(target);
-
-            await Promise.all([linearTask, binaryTask]);
-            searchSimulatorRunning = false;
-        }
-
-        async function runLinearSearchVisual(target) {
-            let steps = 0;
-            const stepDisplay = document.getElementById('linear-steps');
-
-            for (let i = 0; i < searchArray.length; i++) {
-                steps++;
-                stepDisplay.innerText = steps;
-
-                const val = searchArray[i];
-                const cell = document.getElementById(`l-cell-${val}`);
-
-                if (cell) {
-                    if (val === target) {
-                        cell.classList.add('bg-rose-500', 'text-white', 'border-rose-400', 'font-bold');
-                        break;
-                    } else {
-                        cell.classList.add('bg-rose-500/10', 'text-rose-400/50', 'border-rose-950');
-                    }
-                }
-                await delay(200);
-            }
-        }
-
-        async function runBinarySearchVisual(target) {
-            let steps = 0;
-            const stepDisplay = document.getElementById('binary-steps');
-
-            let left = 0;
-            let right = searchArray.length - 1;
-
-            while (left <= right) {
-                steps++;
-                stepDisplay.innerText = steps;
-
-                const mid = Math.floor((left + right) / 2);
-                const val = searchArray[mid];
-
-                // Render boundaries configuration
-                // Non-active regions blurred or greyed
-                for (let k = 0; k < searchArray.length; k++) {
-                    const tempVal = searchArray[k];
-                    const cell = document.getElementById(`b-cell-${tempVal}`);
-                    if (cell) {
-                        if (k < left || k > right) {
-                            cell.className = "aspect-square rounded border border-slate-950 bg-slate-950/80 text-slate-700/30 flex items-center justify-center text-xs font-mono";
-                        }
-                    }
-                }
-
-                const cell = document.getElementById(`b-cell-${val}`);
-                if (cell) {
-                    cell.className = "aspect-square rounded border-2 border-[#10B981] bg-slate-800 text-white flex items-center justify-center text-xs font-bold font-mono animate-pulse";
-                }
-
-                await delay(600);
-
-                if (val === target) {
-                    if (cell) {
-                        cell.className = "aspect-square rounded border border-[#10B981] bg-[#10B981] text-slate-950 flex items-center justify-center text-xs font-bold font-mono";
-                    }
-                    break;
-                } else if (val < target) {
-                    left = mid + 1;
-                } else {
-                    right = mid - 1;
-                }
-            }
-
-            // Clean-up loop to grey out final excluded items
-            for (let k = 0; k < searchArray.length; k++) {
-                const tempVal = searchArray[k];
-                const cell = document.getElementById(`b-cell-${tempVal}`);
-                if (cell && (k < left || k > right) && tempVal !== target) {
-                    cell.className = "aspect-square rounded border border-slate-950 bg-slate-950/80 text-slate-700/30 flex items-center justify-center text-xs font-mono";
-                }
-            }
-        }
-
-        // On Load initialization setup
-        window.onload = function() {
-            resetPathfinder();
-        };
-    </script>
 </body>
 </html>

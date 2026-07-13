@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>알고리즘 디코드 - 배달 경로 최적화</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & JetBrains Mono Fonts -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.tailwindcss.com/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <script src="components.js" defer></script>
+    <style>
+        body { font-family: 'Pretendard', -apple-system, sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#0F172A] text-[#E2E8F0]">
+
+    <!-- 공통 네비게이션 헤더 -->
+    <algo-header></algo-header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- 히어로 영역 -->
+        <algo-hero></algo-hero>
+
+        <!-- 반응형 모바일 네비게이션 드롭다운 -->
+        <algo-mobile-nav></algo-mobile-nav>
+
+        <!-- 배달 경로 최적화 시뮬레이션 컴포넌트 마운트 -->
+        <algo-pathfinder></algo-pathfinder>
+
+    </main>
+
+    <!-- 공통 푸터 -->
+    <algo-footer></algo-footer>
+
+</body>
+</html>
